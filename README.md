@@ -319,6 +319,22 @@ Enterprise-Procurement-Purchase-Approval-Platform/
 └── tests/
 ```
 
+# Documentation Index
+
+| Phase | Document | Contents |
+|---|---|---|
+| 1 | `docs/Phase1_Business_Requirements.md` | BRD, actors, use cases, acceptance criteria |
+| 2 | `docs/Phase2_Solution_Architecture.md` | BTP/RAP architecture, ER diagram, sequence diagram |
+| 3 | `docs/Phase3_Database_Design.md` | Table definitions, keys, relationships |
+| 4 | `docs/Phase4_CDS_Views.md` | Interface & Projection CDS views |
+| 5 | `docs/Phase5_Behavior_Definitions.md` | Actions, validations, determinations |
+| 6 | `docs/Phase6_Behavior_Implementation.md` | ABAP business logic |
+| 7 | `docs/Phase7_Service_Layer.md` | OData V4 service exposure |
+| 8 | `docs/Phase8_Fiori_Elements.md` | UI app configuration |
+| 9 | `docs/Phase9_Authorization.md` | RBAC, authorization objects |
+| 10 | `docs/Phase10_Testing.md` | Unit, integration, manual tests |
+| 11 | `docs/Phase11_Deployment.md` | BTP deployment steps |
+
 ---
 
 # Development Status
@@ -327,27 +343,27 @@ Enterprise-Procurement-Purchase-Approval-Platform/
 
 The project is currently being implemented in phases.
 
-### Phase 1
+### Phase 1 — Business Requirements
 - [x] Business Requirements Analysis
 - [x] Solution Architecture Design
 - [x] Technology Stack Selection
 - [x] Repository Setup
 
-### Phase 2
-- [ ] Database & CDS View Modeling
-- [ ] RAP Business Object Development
-- [ ] OData V4 Service Creation
-- [ ] Authorization Implementation
+### Phase 2 — Design (Complete)
+- [x] Database & CDS View Modeling
+- [x] RAP Business Object Design (Behavior Definitions + Implementation)
+- [x] OData V4 Service Design
+- [x] Authorization Design
 
-### Phase 3
-- [ ] SAP Fiori Elements UI
-- [ ] Approval Workflow
-- [ ] Business Validations
+### Phase 3 — Build (In Progress)
+- [ ] SAP Fiori Elements UI (activated & tested in BAS)
+- [ ] Approval Workflow (activated & tested in BAS)
+- [ ] Business Validations (activated & tested in BAS)
 - [ ] Reporting Dashboard
 
-### Phase 4
+### Phase 4 — Ship
 - [ ] Testing
-- [ ] Documentation
+- [ ] Documentation finalization
 - [ ] Performance Optimization
 - [ ] Production Deployment
 
