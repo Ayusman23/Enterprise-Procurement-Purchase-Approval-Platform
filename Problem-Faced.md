@@ -46,3 +46,24 @@ Building this end-to-end Procurement application using the ABAP RESTful Applicat
 *   **The Investigation:** The Projection View (consumption layer) was attempting to perform a `CASE` calculation to determine the UI traffic-light color. In strict RAP architecture, Projection views are meant strictly for projecting data and UI annotations, not for performing calculations or business logic.
 *   **The Fix:** Migrated the `CASE` statement backward into the Interface View (`ZI_PurchaseReq`). The Projection View was then updated to simply expose the pre-calculated `StatusCriticality` field and pass it to the Fiori UI hidden from the list report.
 *   **The Takeaway:** Reinforced the "Clean Core" principle of separating logic (Interface layer) from consumption (Projection layer).
+
+### 8. Strict Behavior Definition Constraints (Locks & UUIDs)
+*   **The Blocker:** Creating the Behavior Definition (BDEF) triggered multiple errors, including `"every entity must be flagged either as a 'lock master' or as 'lock dependent'"` and `"read-only field should be flagged as 'numbering:managed'"`. Furthermore, child entities were missing behavior definitions entirely.
+*   **The Investigation:** Running the BDEF in `strict` mode enforces rigorous transactional safety. The framework must know which entity controls the database locks (the root master) and which entities inherit those locks (the dependents). Additionally, making a UUID field `readonly` is insufficient; the framework must be explicitly instructed to generate the UUIDs automatically. Finally, RAP requires all entities in a composition tree to have their behaviors defined in the same root BDEF file.
+*   **The Fix:** 
+    *   Appended distinct `define behavior for` blocks for both child entities (`ZI_PurchaseReqItem` and `ZI_ApprovalHistory`).
+    *   Added the `lock master` keyword to the root entity and `lock dependent by _PurchaseReq` to the children.
+    *   Added the `numbering : managed` addition to all UUID fields.
+
+### 9. BDEF Entity Field Mapping Translation
+*   **The Blocker:** The BDEF threw numerous syntax errors stating: `"Field does not have a mapping to table..."`.
+*   **The Investigation:** In the CDS Interface views, physical database fields (e.g., `requisition_uuid`) were aliased to readable CamelCase names (e.g., `RequisitionUUID`). Because the BDEF writes directly to the physical persistent tables, it requires a translation dictionary to map the CDS aliases back to the original database column names.
+*   **The Fix:** Implemented a `mapping for` block inside each entity's behavior definition, explicitly linking every CDS field to its corresponding database table column.
+
+### 10. Syntax Isolation: ABAP Classes vs. CDS Views
+*   **The Blocker:** The Behavior Implementation (BIL) class threw an error: `"The statement '/*' is invalid."` alongside missing component errors for `%STATE_AREA`.
+*   **The Investigation:** During rapid development, CDS-style comment syntax (`/* ... */`) was accidentally carried over into the ABAP class logic. Additionally, the `%state_area` component was utilized in the `REPORTED` structure for validation messaging, which was unsupported in the current context.
+*   **The Fix:** 
+    *   Corrected the comment syntax within the ABAP class to use standard double quotes (`"`).
+    *   Removed the unsupported `%state_area` assignments from the message reporting logic within the `validateMandatoryFields` method, allowing the error messages to populate cleanly.
+*   **The Takeaway:** Highlighted the importance of context-switching syntax rules when moving between the CDS declarative layer and the ABAP imperative logic layer.
