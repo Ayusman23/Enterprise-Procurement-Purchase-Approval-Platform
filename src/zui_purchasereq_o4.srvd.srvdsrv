@@ -1,0 +1,6 @@
+@EndUserText.label: 'Purchase Requisition - UI Service'
+define service ZUI_PURCHASEREQ_O4 {
+  expose ZC_PurchaseReq     as PurchaseReq;
+  expose ZC_PurchaseReqItem as PurchaseReqItem;
+  expose ZC_ApprovalHistory as ApprovalHistory;
+}

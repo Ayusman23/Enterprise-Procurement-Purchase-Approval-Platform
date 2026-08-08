@@ -1,0 +1,108 @@
+managed implementation in class zbp_i_purchasereq unique;
+strict;
+
+define behavior for ZI_PurchaseReq alias PurchaseReq
+persistent table zproc_req_h
+lock master
+authorization master ( instance )
+etag master LocalLastChangedAt
+{
+  create;
+  update( features : instance );
+  delete( features : instance );
+
+  field ( numbering : managed, readonly ) RequisitionUUID;
+
+  /* ADDED STATUSCRITICALITY HERE SO THE SYSTEM IGNORES IT */
+  field ( readonly ) RequisitionNumber, Status, StatusCriticality, TotalValue, CreatedBy, CreatedAt, LastChangedBy, LastChangedAt;
+
+  field ( mandatory ) RequesterId, CostCenter, RequiredByDate;
+
+  validation validateMandatoryFields on save { create; update; }
+  validation validateCostCenter      on save { field CostCenter; create; update; }
+
+  determination setInitialStatus     on modify { create; }
+  determination generateReqNumber    on save   { create; }
+
+  action ( features : instance ) submit             result [1] $self;
+  action ( features : instance ) managerApprove     result [1] $self;
+  action ( features : instance ) managerReject      result [1] $self;
+  action ( features : instance ) procurementApprove result [1] $self;
+  action ( features : instance ) procurementReject  result [1] $self;
+  action ( features : instance ) resubmit           result [1] $self;
+
+  association _Item            { create; }
+  association _ApprovalHistory { create; }
+
+  mapping for zproc_req_h
+  {
+    RequisitionUUID    = requisition_uuid;
+    RequisitionNumber  = requisition_number;
+    RequesterId        = requester_id;
+    CostCenter         = cost_center;
+    Status             = status;
+    RequiredByDate     = required_by_date;
+    Justification      = justification;
+    TotalValue         = total_value;
+    Currency           = currency;
+    LockedByWorkflow   = locked_by_workflow;
+    CreatedBy          = created_by;
+    CreatedAt          = created_at;
+    LastChangedBy      = last_changed_by;
+    LastChangedAt      = last_changed_at;
+    LocalLastChangedAt = local_last_changed_at;
+  }
+}
+
+define behavior for ZI_PurchaseReqItem alias PurchaseReqItem
+persistent table zproc_req_i
+lock dependent by _PurchaseReq
+authorization dependent by _PurchaseReq
+etag master LastChangedAt
+{
+  update;
+  delete;
+  field ( readonly ) RequisitionUUID;
+  field ( numbering : managed, readonly ) ItemUUID;
+  association _PurchaseReq;
+
+  mapping for zproc_req_i
+  {
+    ItemUUID         = item_uuid;
+    RequisitionUUID  = requisition_uuid;
+    ItemNumber       = item_number;
+    Description      = description;
+    Quantity         = quantity;
+    UnitOfMeasure    = unit_of_measure;
+    UnitPrice        = unit_price;
+    Amount           = amount;
+    Currency         = currency;
+    LastChangedAt    = last_changed_at;
+  }
+}
+
+define behavior for ZI_ApprovalHistory alias ApprovalHistory
+persistent table zproc_appr_hist
+lock dependent by _PurchaseReq
+authorization dependent by _PurchaseReq
+etag master ActionTimestamp
+{
+  update;
+  delete;
+  field ( readonly ) RequisitionUUID;
+  field ( numbering : managed, readonly ) HistoryUUID;
+  association _PurchaseReq;
+
+  mapping for zproc_appr_hist
+  {
+    HistoryUUID      = history_uuid;
+    RequisitionUUID  = requisition_uuid;
+    ApproverId       = approver_id;
+    ApproverRole     = approver_role;
+    Action           = action;
+    Comments         = comments;
+    PreviousStatus   = previous_status;
+    NewStatus        = new_status;
+    ActionTimestamp  = action_timestamp;
+  }
+}
